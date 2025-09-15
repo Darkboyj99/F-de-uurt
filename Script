@@ -1,0 +1,110 @@
+-- [SIMULATION ONLY] Kaitun One-Click Hub
+-- Infinite Sandbox Archive, Final Touch Edition
+
+local Kaitun = {}
+local active = false
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0,220,0,120)
+MainFrame.Position = UDim2.new(0.5,-110,0.5,-60)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+
+local Button = Instance.new("TextButton", MainFrame)
+Button.Size = UDim2.new(1,0,1,0)
+Button.Text = "ONE CLICK KAITUN"
+Button.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+------------------------------------------------------
+-- Utility: Random delay wrapper
+local function rwait(base)
+    wait(base + math.random()*0.2)
+end
+
+------------------------------------------------------
+-- AUTO FARM
+local function AutoFarm()
+    while active do
+        -- find nearest mob (simulation)
+        local mob = "NearestMob"
+        print("[Farm] Attacking:", mob)
+
+        -- simulate attack chain
+        print("[Farm] Using Skill Q")
+        rwait(0.3)
+        print("[Farm] Using Skill E")
+        rwait(0.4)
+
+        -- simulate pickup
+        print("[Farm] Collecting drops...")
+        rwait(0.6)
+    end
+end
+
+------------------------------------------------------
+-- TELEPORTS
+Kaitun.Teleports = {
+    Boss1 = CFrame.new(200,0,200),
+    Boss2 = CFrame.new(-500,0,300),
+    Island1 = CFrame.new(800,0,800),
+    FruitSpawn = CFrame.new(1000,0,-200),
+}
+
+------------------------------------------------------
+-- COMBAT MODS
+local function CombatMods()
+    while active do
+        print("[Combat] Fast attack triggered")
+        rwait(0.1)
+    end
+end
+
+------------------------------------------------------
+-- ESP MODULE
+local function ESP()
+    while active do
+        print("[ESP] Highlighting enemies / fruits / bosses")
+        rwait(1)
+    end
+end
+
+------------------------------------------------------
+-- FRUIT HANDLER
+local function FruitHandler()
+    while active do
+        print("[Fruit] Scanning for fruits in workspace...")
+        -- if found → simulate pickup
+        print("[Fruit] Fruit detected → picking up")
+        rwait(5)
+    end
+end
+
+------------------------------------------------------
+-- STATS MODS
+local function ApplyStats()
+    local humanoid = game.Players.LocalPlayer.Character.Humanoid
+    humanoid.WalkSpeed = 45
+    humanoid.JumpPower = 100
+    print("[Stats] Speed & Jump applied")
+end
+
+------------------------------------------------------
+-- MASTER TOGGLE
+local function ActivateKaitun()
+    if active then return end
+    active = true
+
+    -- apply mods
+    ApplyStats()
+
+    -- launch modules
+    spawn(AutoFarm)
+    spawn(CombatMods)
+    spawn(ESP)
+    spawn(FruitHandler)
+
+    print(">>> Kaitun One-Click: ALL MODULES ACTIVE <<<")
+end
+
+Button.MouseButton1Click:Connect(ActivateKaitun)
