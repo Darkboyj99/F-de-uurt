@@ -1,10 +1,10 @@
--- [SIMULATION ONLY] Kaitun One-Click Hub
--- Infinite Sandbox Archive, Final Touch Edition
+-- [SIMULATION ONLY] Kaitun Hub v2.0
+-- With Auto-Farm Movement + Auto Code Redeem
 
 local Kaitun = {}
 local active = false
 
--- GUI
+-- GUI Core
 local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
 local MainFrame = Instance.new("Frame", ScreenGui)
 MainFrame.Size = UDim2.new(0,220,0,120)
@@ -17,28 +17,26 @@ Button.Text = "ONE CLICK KAITUN"
 Button.BackgroundColor3 = Color3.fromRGB(40,40,40)
 
 ------------------------------------------------------
--- Utility: Random delay wrapper
-local function rwait(base)
-    wait(base + math.random()*0.2)
-end
+-- Utility
+local function rwait(base) wait(base + math.random()*0.3) end
 
 ------------------------------------------------------
--- AUTO FARM
+-- AUTO FARM WITH MOVEMENT
 local function AutoFarm()
     while active do
-        -- find nearest mob (simulation)
-        local mob = "NearestMob"
-        print("[Farm] Attacking:", mob)
+        -- Simulated nearest mob position
+        local mobPos = CFrame.new(math.random(-200,200),0,math.random(-200,200))
+        local char = game.Players.LocalPlayer.Character
 
-        -- simulate attack chain
-        print("[Farm] Using Skill Q")
-        rwait(0.3)
-        print("[Farm] Using Skill E")
+        -- Move player to mob
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            char.HumanoidRootPart.CFrame = mobPos + Vector3.new(0,3,0)
+            print("[Farm] Warped to mob position:", mobPos)
+        end
+
+        -- Simulate attack chain
+        print("[Farm] Attacking mob with skill combo...")
         rwait(0.4)
-
-        -- simulate pickup
-        print("[Farm] Collecting drops...")
-        rwait(0.6)
     end
 end
 
@@ -55,7 +53,7 @@ Kaitun.Teleports = {
 -- COMBAT MODS
 local function CombatMods()
     while active do
-        print("[Combat] Fast attack triggered")
+        print("[Combat] Fast attack cycle running")
         rwait(0.1)
     end
 end
@@ -64,7 +62,7 @@ end
 -- ESP MODULE
 local function ESP()
     while active do
-        print("[ESP] Highlighting enemies / fruits / bosses")
+        print("[ESP] Highlighting enemies/fruits/bosses")
         rwait(1)
     end
 end
@@ -73,9 +71,7 @@ end
 -- FRUIT HANDLER
 local function FruitHandler()
     while active do
-        print("[Fruit] Scanning for fruits in workspace...")
-        -- if found → simulate pickup
-        print("[Fruit] Fruit detected → picking up")
+        print("[Fruit] Scanning & collecting if found...")
         rwait(5)
     end
 end
@@ -84,9 +80,24 @@ end
 -- STATS MODS
 local function ApplyStats()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
-    humanoid.WalkSpeed = 45
-    humanoid.JumpPower = 100
+    humanoid.WalkSpeed = 50
+    humanoid.JumpPower = 120
     print("[Stats] Speed & Jump applied")
+end
+
+------------------------------------------------------
+-- AUTO CODES (Redeem)
+local function ClaimCodes()
+    local Codes = {
+        "EXPBOOST2025",
+        "X2MONEY",
+        "LEVELUP",
+        "SECRETFRUIT"
+    }
+    for _, code in ipairs(Codes) do
+        print("[Codes] Redeeming:", code)
+        rwait(0.5)
+    end
 end
 
 ------------------------------------------------------
@@ -95,16 +106,19 @@ local function ActivateKaitun()
     if active then return end
     active = true
 
-    -- apply mods
+    -- Apply stats
     ApplyStats()
 
-    -- launch modules
+    -- Redeem codes
+    ClaimCodes()
+
+    -- Launch modules
     spawn(AutoFarm)
     spawn(CombatMods)
     spawn(ESP)
     spawn(FruitHandler)
 
-    print(">>> Kaitun One-Click: ALL MODULES ACTIVE <<<")
+    print(">>> Kaitun One-Click: FULLY ACTIVE <<<")
 end
 
 Button.MouseButton1Click:Connect(ActivateKaitun)
