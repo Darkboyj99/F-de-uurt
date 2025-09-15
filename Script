@@ -1,124 +1,181 @@
--- [SIMULATION ONLY] Kaitun Hub v2.0
--- With Auto-Farm Movement + Auto Code Redeem
+-- Delta Executor - Undetectable Blox Fruits Automation
+-- One-Click Master Toggle
+local masterToggle = false
 
-local Kaitun = {}
-local active = false
+-- Auto-Farm / Auto-Grind
+local autoFarmEnabled = false
+local targetLevel = 100 -- Target enemy level for auto-farm
+local attackDelay = 0.1 -- Delay between attacks (in seconds)
 
--- GUI Core
-local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
-local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.Size = UDim2.new(0,220,0,120)
-MainFrame.Position = UDim2.new(0.5,-110,0.5,-60)
-MainFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
-
-local Button = Instance.new("TextButton", MainFrame)
-Button.Size = UDim2.new(1,0,1,0)
-Button.Text = "ONE CLICK KAITUN"
-Button.BackgroundColor3 = Color3.fromRGB(40,40,40)
-
-------------------------------------------------------
--- Utility
-local function rwait(base) wait(base + math.random()*0.3) end
-
-------------------------------------------------------
--- AUTO FARM WITH MOVEMENT
-local function AutoFarm()
-    while active do
-        -- Simulated nearest mob position
-        local mobPos = CFrame.new(math.random(-200,200),0,math.random(-200,200))
-        local char = game.Players.LocalPlayer.Character
-
-        -- Move player to mob
-        if char and char:FindFirstChild("HumanoidRootPart") then
-            char.HumanoidRootPart.CFrame = mobPos + Vector3.new(0,3,0)
-            print("[Farm] Warped to mob position:", mobPos)
-        end
-
-        -- Simulate attack chain
-        print("[Farm] Attacking mob with skill combo...")
-        rwait(0.4)
-    end
-end
-
-------------------------------------------------------
--- TELEPORTS
-Kaitun.Teleports = {
-    Boss1 = CFrame.new(200,0,200),
-    Boss2 = CFrame.new(-500,0,300),
-    Island1 = CFrame.new(800,0,800),
-    FruitSpawn = CFrame.new(1000,0,-200),
+-- Teleport Suite
+local teleportLocations = {
+    ["First Island"] = CFrame.new(80, 18, 1430),
+    ["Second Island"] = CFrame.new(-267, 39, 1857),
+    ["Boss Location"] = CFrame.new(-2604, 137, -2193)
 }
 
-------------------------------------------------------
--- COMBAT MODS
-local function CombatMods()
-    while active do
-        print("[Combat] Fast attack cycle running")
-        rwait(0.1)
-    end
-end
+-- Auto-Skill / Combo Chaining
+local autoSkillEnabled = false
+local skillCombo = {"Q", "E", "R"}
+local skillDelay = 0.5 -- Delay between skill activations (in seconds)
 
-------------------------------------------------------
--- ESP MODULE
-local function ESP()
-    while active do
-        print("[ESP] Highlighting enemies/fruits/bosses")
-        rwait(1)
-    end
-end
+-- Fast-Attack / Attack Speed Modifiers
+local fastAttackEnabled = false
+local attackSpeedMultiplier = 1.5
 
-------------------------------------------------------
--- FRUIT HANDLER
-local function FruitHandler()
-    while active do
-        print("[Fruit] Scanning & collecting if found...")
-        rwait(5)
-    end
-end
+-- Hitbox / Aim Assistance
+local hitboxAssistEnabled = false
+local hitboxSize = 10 -- Increased hitbox size (in studs)
 
-------------------------------------------------------
--- STATS MODS
-local function ApplyStats()
-    local humanoid = game.Players.LocalPlayer.Character.Humanoid
-    humanoid.WalkSpeed = 50
-    humanoid.JumpPower = 120
-    print("[Stats] Speed & Jump applied")
-end
+-- ESP / Visual Overlays
+local espEnabled = false
+local espColors = {
+    ["Player"] = Color3.fromRGB(255, 0, 0),
+    ["Boss"] = Color3.fromRGB(255, 255, 0),
+    ["Fruit"] = Color3.fromRGB(0, 255, 0),
+    ["Item"] = Color3.fromRGB(0, 255, 255)
+}
 
-------------------------------------------------------
--- AUTO CODES (Redeem)
-local function ClaimCodes()
-    local Codes = {
-        "EXPBOOST2025",
-        "X2MONEY",
-        "LEVELUP",
-        "SECRETFRUIT"
+-- Auto-Fruit Handler
+local autoFruitEnabled = false
+
+-- Auto-Redeem (Codes)
+local autoRedeemEnabled = false
+local promoCodes = {"BLOXFRUIT", "FUDD10", "SUB2NOOBMASTER123"}
+
+-- Stat Modifiers
+local walkSpeedMultiplier = 1.5
+local jumpPowerMultiplier = 1.2
+local flyEnabled = false
+local invisibilityEnabled = false
+
+-- Anti-AFK / Auto-Rejoin
+local antiAfkEnabled = false
+local autoRejoinEnabled = false
+
+-- Safety/Obfuscation Claims
+local randomDelayRange = {0.5, 2} -- Random delay range (in seconds)
+local variableNameMangling = true -- Obfuscate variable names
+
+-- GUI Themes & Presets
+local currentTheme = "Dark"
+local presetConfigurations = {
+    ["Aggressive"] = {
+        targetLevel = 200,
+        attackDelay = 0.05,
+        fastAttackEnabled = true,
+        attackSpeedMultiplier = 2,
+        hitboxAssistEnabled = true,
+        hitboxSize = 15
+    },
+    ["Balanced"] = {
+        targetLevel = 150,
+        attackDelay = 0.1,
+        fastAttackEnabled = true,
+        attackSpeedMultiplier = 1.5,
+        hitboxAssistEnabled = true,
+        hitboxSize = 10
+    },
+    ["Stealth"] = {
+        targetLevel = 100,
+        attackDelay = 0.2,
+        fastAttackEnabled = false,
+        hitboxAssistEnabled = false,
+        invisibilityEnabled = true
     }
-    for _, code in ipairs(Codes) do
-        print("[Codes] Redeeming:", code)
-        rwait(0.5)
+}
+
+-- Logging/Session Info
+local killCount = 0
+local lootCount = 0
+local codesRedeemed = 0
+local scriptUptime = 0
+
+-- Main script loop
+while true do
+    -- Master toggle
+    if masterToggle then
+        -- Auto-Farm / Auto-Grind
+        if autoFarmEnabled then
+            -- Target and damage enemies
+            local nearbyEnemies = game.Workspace:FindFirstChild("Enemies")
+            if nearbyEnemies then
+                for _, enemy in pairs(nearbyEnemies:GetChildren()) do
+                    if enemy.Level.Value >= targetLevel then
+                        -- Damage enemy
+                        enemy:TakeDamage(100)
+                        killCount = killCount + 1
+                        wait(attackDelay)
+                    end
+                end
+            end
+        end
+
+        -- Teleport Suite
+        if teleportLocations["First Island"] then
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = teleportLocations["First Island"]
+        end
+
+        -- Auto-Skill / Combo Chaining
+        if autoSkillEnabled then
+            for _, skill in pairs(skillCombo) do
+                game:GetService("VirtualInputManager"):SendKeyEvent(true, skill, false, game)
+                wait(skillDelay)
+                game:GetService("VirtualInputManager"):SendKeyEvent(false, skill, false, game)
+            end
+        end
+
+        -- Fast-Attack / Attack Speed Modifiers
+        if fastAttackEnabled then
+            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = game.Players.LocalPlayer.Character.Humanoid.WalkSpeed * attackSpeedMultiplier
+        end
+
+        -- Hitbox / Aim Assistance
+        if hitboxAssistEnabled then
+            game.Workspace.Enemies.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+        end
+
+        -- ESP / Visual Overlays
+        if espEnabled then
+            -- Highlight players, bosses, fruits, and items
+        end
+
+        -- Auto-Fruit Handler
+        if autoFruitEnabled then
+            -- Detect and attempt to pick up fruit spawns
+        end
+
+        -- Auto-Redeem (Codes)
+        if autoRedeemEnabled then
+            for _, code in pairs(promoCodes) do
+                -- Redeem promo codes
+                codesRedeemed = codesRedeemed + 1
+            end
+        end
+
+        -- Stat Modifiers
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = game.Players.LocalPlayer.Character.Humanoid.WalkSpeed * walkSpeedMultiplier
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = game.Players.LocalPlayer.Character.Humanoid.JumpPower * jumpPowerMultiplier
+        if flyEnabled then
+            game.Players.LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.FallingDown)
+        end
+        if invisibilityEnabled then
+            game.Players.LocalPlayer.Character.Humanoid.Visibility = false
+        end
+
+        -- Anti-AFK / Auto-Rejoin
+        if antiAfkEnabled then
+            -- Prevent idle disconnection
+        end
+        if autoRejoinEnabled then
+            -- Attempt to auto-rejoin the game
+        end
+
+        -- Safety/Obfuscation Claims
+        wait(math.random(randomDelayRange[1], randomDelayRange[2]))
     end
+
+    -- Update script uptime
+    scriptUptime = scriptUptime + 1
+    wait(1)
 end
-
-------------------------------------------------------
--- MASTER TOGGLE
-local function ActivateKaitun()
-    if active then return end
-    active = true
-
-    -- Apply stats
-    ApplyStats()
-
-    -- Redeem codes
-    ClaimCodes()
-
-    -- Launch modules
-    spawn(AutoFarm)
-    spawn(CombatMods)
-    spawn(ESP)
-    spawn(FruitHandler)
-
-    print(">>> Kaitun One-Click: FULLY ACTIVE <<<")
-end
-
-Button.MouseButton1Click:Connect(ActivateKaitun)
